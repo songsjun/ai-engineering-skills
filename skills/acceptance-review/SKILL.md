@@ -1,5 +1,5 @@
 ---
-name: independent-acceptance-review
+name: acceptance-review
 description: 独立验收软件成品或可运行的功能：对照用户需求和验收标准实际运行，给出证据并主动找反例，只报告不修改。用户说「验收这个项目」「独立验收」「验收这个功能」时使用，最好在新对话中运行。不用于文章校对或普通代码审阅。
 ---
 
