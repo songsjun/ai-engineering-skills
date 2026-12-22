@@ -22,6 +22,7 @@ Skill 之间的互斥关系见各自的 description 字段（"Do NOT use ... use
 | `debug` | Structured debugging — find and fix the root cause, not the symptom. Use when something is broken: errors, unexpected be |
 | `explore` | Agentic solution exploration — when the problem space is unclear or multiple approaches exist. Agent concurrently explor |
 | `implementation-loop` | Use when implementing a scoped coding task. Break work into small reversible steps, preserve architecture boundaries, ru |
+| `independent-acceptance-review` | 独立验收软件成品或可运行的功能：对照用户需求和验收标准实际运行，给出证据并主动找反例，只报告不修改。用户说「验收这个项目」「独立验收」「验收这个功能」时使用，最好在新对话中运行。不用于文章校对或普通代码审阅。 |
 | `product-scope` | Use before coding when a request is vague, broad, risky, product-facing, or needs scope control. Turns a request into a  |
 | `prompt-eval` | Use only for reusable AI prompt templates that have failure examples and measurable success criteria. Iteratively compar |
 | `review-gate` | Gate for YOUR OWN changes before commit/merge — classifies bugs P0-P4, checks tests and rollback safety, auto-resolves P |
@@ -778,6 +779,81 @@ Rollback:
 - 已说明验证和回滚
 
 不要继续做下一个功能，除非用户明确要求。
+
+---
+
+
+# 独立验收
+
+查明成品是否符合用户需要，而不是证明它符合。使用用户的语言。
+
+## 原则
+
+- 只报告，不修改代码、测试或文档。运行可能改动文件或数据时，在副本上进行。
+- 开发者说「已通过」不算证据，自己运行。
+- 没有实际看到的结果，写「未验证」。
+- 只用测试数据。不付款、不对外发送、不碰真实数据和生产环境。
+- 如果本对话参与过开发，先说明独立性不足并建议换新对话；用户坚持则继续，并在报告中注明。
+
+## 步骤
+
+1. **记录对象**：版本（提交号）、有无未提交的改动、环境、时间。没有 git 就记录文件名和修改时间。
+2. **先看需求**：读用户原话和需求，写下你认为最重要的 3～5 个预期结果。此时先不看测试和开发者的结论。需求通常在 `docs/SPEC.md`，也可能在 `docs/REQUIREMENTS.md`、README 或任务记录里。
+3. **再看标准**：和你的预期对照，找出漏掉的、互相矛盾的、无法检查的。没有标准就起草几条，请用户确认后再继续。用户明确要求且仍然有效的必需结果，即使未写入验收标准，也按「必须」检查。需求与标准冲突且无法确定以哪个为准时，标为未验证并说明原因。
+4. **运行成品**：逐条执行，记录操作和实际结果。无法启动就是第一个问题。
+5. **检查测试**：在安全、可执行的范围内运行全部测试。无法运行时，说明原因、未覆盖范围及其对验收结论的影响。查看有没有被跳过、写死结果，或预期与标准不符的。有版本记录时，查看验收标准和旧测试的预期是否被改过，以及理由。
+6. **找反例**：从空输入、超长输入、错误格式、重复操作、中途中断、断网、权限不足中，选与项目有关的实际尝试。
+
+观感、手感、真机、真实账号和长期稳定性，AI 无法可靠判断，列入「请用户检查」，不要代为判定。
+
+## 问题分级
+
+- **阻断**：已经重现，并且造成数据丢失或损坏、泄露密钥或他人数据、金额错误，或核心场景无法完成
+- **重要**：主要场景受影响，但能绕过
+- **轻微**：不影响使用
+- **疑似**：只从代码推断，没有重现。写明怎样才能确认
+
+## 结论
+
+从上往下，取第一个符合的：
+
+| 条件 | 结论 |
+|---|---|
+| 有阻断问题，无论标准是否写到；或任一「必须」标准失败 | 不通过 |
+| 有 AI 应检查的「必须」标准未验证，或有疑似阻断问题 | 无法判断 |
+| 只剩需要用户检查的「必须」标准 | 待用户检查 |
+| 「必须」标准全部通过 | 通过 |
+
+「可选」标准失败单独列出，不影响结论。「通过」只表示在这个版本、这些检查范围内没有发现阻断问题，不表示没有缺陷。
+
+## 报告
+
+```markdown
+# 验收报告
+
+结论：不通过 / 无法判断 / 待用户检查 / 通过
+理由：
+对象：版本、未提交改动、环境、时间
+
+## 逐条结果
+| 编号 | 结果 | 操作与实际看到的结果 |
+|---|---|---|
+
+## 问题
+### 标题【阻断 / 重要 / 轻微 / 疑似】
+- 重现步骤：
+- 预期：
+- 实际：
+
+## 标准的缺口
+
+## 请用户检查
+操作、应看到的结果：
+
+## 没有检查的内容
+```
+
+没有发现问题就直说，并列出试过什么，不要凑数。
 
 ---
 

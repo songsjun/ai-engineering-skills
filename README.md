@@ -2,6 +2,45 @@
 
 面向高度可信任 Agent 的工程 skill 体系。设计前提：**Agent 有完整执行权限，人类只做重大决策。**
 
+## 单独安装独立验收 Skill v1.0
+
+[独立验收流程与判定规则](skills/independent-acceptance-review/SKILL.md)适用于可运行的软件。Agent 在测试环境中核对用户原始需求、验收标准和实际结果，只报告问题，不修改项目。单独安装只需一个文件，无需运行全量安装脚本。
+
+### 交给 Agent 安装
+
+> 请从 GitHub 公开仓库 `songsjun/ai-engineering-skills` 的标签 `independent-acceptance-review-v1.0` 读取 `skills/independent-acceptance-review/SKILL.md`。将它安装到当前 Agent 的用户级技能目录下，保留 `independent-acceptance-review/SKILL.md` 目录结构。已有同名文件时先比较差异，不覆盖。安装后核对文件内容并报告路径。
+
+### 命令行安装
+
+在 macOS 或 Linux 中用 Bash 执行。默认安装到 Codex。Claude Code 用户可将第一行改为 `root="$HOME/.claude/skills"`。
+
+```bash
+root="${CODEX_HOME:-$HOME/.codex}/skills"
+(
+  set -eu
+  name=independent-acceptance-review
+  tmp=$(mktemp)
+  trap 'rm -f "$tmp"' EXIT
+  curl -fsSL "https://raw.githubusercontent.com/songsjun/ai-engineering-skills/${name}-v1.0/skills/$name/SKILL.md" -o "$tmp"
+  grep -qx "name: $name" "$tmp"
+  mkdir -p "$root"
+  mkdir "$root/$name" || exit 1
+  cp "$tmp" "$root/$name/SKILL.md"
+  cmp "$tmp" "$root/$name/SKILL.md"
+  echo "已安装 $root/$name/SKILL.md"
+)
+```
+
+同名目录已存在时，命令会停止并保留原文件。其他支持 Agent Skills 的工具可将 `root` 改为其技能目录。没有技能目录的 Agent 可直接读取[固定版本的 SKILL.md](https://github.com/songsjun/ai-engineering-skills/blob/independent-acceptance-review-v1.0/skills/independent-acceptance-review/SKILL.md)并按其流程验收。
+
+### 使用示例
+
+在项目目录开启未参与开发的新对话，提供原始需求、验收标准和测试环境的启动方法。例如：
+
+> 使用 independent-acceptance-review 独立验收当前版本。原始需求是按邮箱去重、保留最新记录，并且必须导出重复记录清单。验收标准见 docs/SPEC.md，启动方法见 README。仅在临时副本中使用测试数据，逐条报告实际结果、证据和未验证项。
+
+报告会给出「通过」「不通过」「无法判断」或「待用户检查」。例如，上述清单导出即使漏写在标准里，仍属于必须项。实测无法导出时，结论应为「不通过」。
+
 ## 安装
 
 ```bash
@@ -40,6 +79,7 @@ bash install.sh --project /your/project  # 同上，并将 AGENTS.md symlink 到
 | `implementation-loop` | 小步可回滚实现，严格编码纪律 |
 | `review-gate` | 提交前门控，P0/P1 升级人工，P2-P3 Agent 自主处理 |
 | `code-review` | 正确性/安全性/可维护性三维并行审查（他人 PR） |
+| `independent-acceptance-review` | 独立运行成品，核对需求与验收标准，提供证据 |
 | `ship` | 发布前检查，明确权限边界，生产部署需人工确认 |
 | `prompt-eval` | 进化式 prompt 迭代，样本驱动 |
 | `ux-review` | 基于 Nielsen 启发式的文字规格可用性评审（无 UI 工具时适用） |
@@ -88,6 +128,7 @@ code-review → [debug 如有 BLOCK 问题] → review-gate
 ├── 要开始编码实现 → implementation-loop
 ├── 要 review 他人代码/PR → code-review
 ├── 要提交/合并自己的改动 → review-gate
+├── 要独立验收成品 → independent-acceptance-review
 ├── 要部署 → ship
 ├── 要优化 prompt → prompt-eval
 └── 新项目/AI 搞错了 → context-init
