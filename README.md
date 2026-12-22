@@ -2,6 +2,24 @@
 
 面向高度可信任 Agent 的工程 skill 体系。设计前提：**Agent 有完整执行权限，人类只做重大决策。**
 
+## 项目流程 project-flow v1.0
+
+[project-flow](skills/project-flow/SKILL.md) 适合从零开始或跨对话接续软件项目。它用 SPEC 记录需求和验收标准，用 STATUS 记录进度、验证证据和下一步。已有同类文档时沿用原文件。单次需求梳理用 `product-scope`，范围明确的编码任务用 `implementation-loop`。
+
+**交给 Agent 安装**。复制下面这段即可。
+
+> 从 GitHub 公开仓库 `songsjun/ai-engineering-skills` 安装 `project-flow` 和 `acceptance-review`。对每个名称 NAME，从标签 `NAME-v1.0` 读取 `skills/NAME/SKILL.md`，保存至当前 Agent 用户级技能目录的 `NAME/SKILL.md`。逐个核对文件内容。已有相同文件则跳过，内容不同则保留原文件并报告差异。不要运行全量安装脚本。
+
+**命令行安装**。使用下方的 Bash 命令，将 `name=acceptance-review` 改成 `name=project-flow` 即可安装项目流程。还没有安装独立验收时，再按原命令安装一次。没有技能目录的 Agent 可直接读取[项目流程 v1.0](https://github.com/songsjun/ai-engineering-skills/blob/project-flow-v1.0/skills/project-flow/SKILL.md)。
+
+**使用示例**
+
+> 使用 project-flow 开始一个 CSV 去重工具项目。按邮箱去重，保留最新记录，并导出重复记录清单。先用输入输出样例和我确认需求，再分块实现。
+
+> 使用 project-flow 继续这个项目。先核对已有需求、进度和当前代码，再从未完成的任务接着做。
+
+进入验收阶段后，在独立上下文中使用 `acceptance-review`。即使文档里的必须项都已通过，只要发现阻断问题，仍按验收报告判定为不通过。
+
 ## 单独安装独立验收 Skill v1.0
 
 [独立验收流程与判定规则](skills/acceptance-review/SKILL.md)适用于可运行的软件。Agent 在测试环境中核对用户原始需求、验收标准和实际结果，只报告问题，不修改项目。单独安装只需一个文件，无需运行全量安装脚本。
@@ -69,6 +87,7 @@ bash install.sh --project /your/project  # 同上，并将 AGENTS.md symlink 到
 
 | Skill | 用途 |
 |---|---|
+| `project-flow` | 从项目启动到独立验收，跨对话维护需求和进度 |
 | `context-init` | 初始化项目上下文，生成/更新 CLAUDE.md |
 | `product-scope` | 将模糊需求收敛为可执行 MVP 定义 |
 | `explore` | 并发探索方向，自主收敛候选，一次人工决策 |
@@ -119,6 +138,7 @@ code-review → [debug 如有 BLOCK 问题] → review-gate
 
 ```
 用户请求到来
+├── 要从零推进或跨对话接续软件项目 → project-flow
 ├── 问题/方向不清楚 → explore
 ├── 需求模糊/过宽 → product-scope
 ├── 需要正式文档 → spec
@@ -131,7 +151,7 @@ code-review → [debug 如有 BLOCK 问题] → review-gate
 ├── 要独立验收成品 → acceptance-review
 ├── 要部署 → ship
 ├── 要优化 prompt → prompt-eval
-└── 新项目/AI 搞错了 → context-init
+└── 要初始化或校正项目上下文 → context-init
 ```
 
 ## 与原版的核心差异
